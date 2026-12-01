@@ -43,7 +43,52 @@ def _hamster_svg():
     return "".join(out)
 
 
-ART = {"landscape": LANDSCAPE, "hamster": _hamster_svg(), "forest": FOREST}
+# ще кілька умовних «фото» для практикуму «Мої документи» (6 клас, І-10а)
+PLATE = ('<rect width="160" height="120" fill="#E9D3B4"/><rect y="0" width="160" height="14" fill="#D8BC95"/>'
+         '<ellipse cx="80" cy="66" rx="62" ry="44" fill="#FFFFFF"/><ellipse cx="80" cy="66" rx="50" ry="34" fill="#F1F3F6"/>'
+         + "".join(f'<ellipse cx="{x}" cy="{y}" rx="17" ry="12" fill="#D9933F"/>'
+                   f'<ellipse cx="{x}" cy="{y - 2}" rx="13" ry="8" fill="#EDB767"/>'
+                   for x, y in ((62, 62), (98, 62), (80, 80)))
+         + '<ellipse cx="80" cy="46" rx="11" ry="7" fill="#FFFDF5"/><circle cx="34" cy="100" r="5" fill="#C9344A"/>'
+         '<circle cx="42" cy="104" r="4" fill="#C9344A"/>')
+
+BALL = ('<rect width="160" height="120" fill="#BFD8F5"/><rect y="70" width="160" height="50" fill="#5E9460"/>'
+        '<path d="M0 82 H160 M0 96 H160 M0 110 H160" stroke="#6FA672" stroke-width="5"/>'
+        '<path d="M98 30 H150 V72 M98 30 V72" fill="none" stroke="#FFFFFF" stroke-width="3"/>'
+        '<path d="M98 30 L106 38 H150 M106 38 V66" fill="none" stroke="#E3E8EE" stroke-width="1.5"/>'
+        '<circle cx="56" cy="84" r="20" fill="#FFFFFF" stroke="#2F3033" stroke-width="2"/>'
+        '<polygon points="56,76 64,82 61,91 51,91 48,82" fill="#2F3033"/>'
+        '<path d="M56 64 V76 M64 82 L75 78 M61 91 L68 100 M51 91 L44 100 M48 82 L37 78" stroke="#2F3033" stroke-width="2"/>')
+
+CASTLE = ('<rect width="160" height="120" fill="#CFE3F7"/><circle cx="132" cy="24" r="11" fill="#F0A55E"/>'
+          '<path d="M0 96 Q40 74 80 88 T160 84 V120 H0 Z" fill="#7FB07A"/>'
+          '<rect x="38" y="56" width="84" height="40" fill="#C9B79C"/>'
+          + "".join(f'<rect x="{x}" y="50" width="8" height="8" fill="#C9B79C"/>' for x in range(38, 122, 14))
+          + "".join(f'<rect x="{x}" y="{y}" width="20" height="{96 - y}" fill="#B8A587"/>'
+                    f'<polygon points="{x - 3},{y} {x + 10},{y - 22} {x + 23},{y}" fill="#B6543C"/>'
+                    f'<rect x="{x + 7}" y="{y + 10}" width="6" height="10" fill="#4A4E55"/>'
+                    for x, y in ((26, 40), (70, 30), (114, 44)))
+          + '<path d="M72 96 V80 Q80 70 88 80 V96 Z" fill="#4A4E55"/>')
+
+BALLOONS = ('<rect width="160" height="120" fill="#F7EEDF"/>'
+            + "".join(f'<path d="M{x} {y + 18} Q{x - 6} {y + 50} {x + 4} 118" fill="none" stroke="#7C8591" stroke-width="1.5"/>'
+                      f'<ellipse cx="{x}" cy="{y}" rx="16" ry="20" fill="{c}"/>'
+                      f'<ellipse cx="{x - 6}" cy="{y - 8}" rx="4" ry="6" fill="#FFFFFF" opacity="0.5"/>'
+                      for x, y, c in ((52, 40, "#E0574F"), (82, 30, "#2F6FB7"), (112, 44, "#F0A55E"), (68, 58, "#7FB07A")))
+            + "".join(f'<rect x="{x}" y="{y}" width="5" height="5" fill="{c}" transform="rotate(25 {x} {y})"/>'
+                      for x, y, c in ((16, 20, "#2F6FB7"), (138, 18, "#E0574F"), (24, 86, "#F0A55E"),
+                                      (140, 90, "#7FB07A"), (128, 64, "#2F6FB7"), (14, 52, "#E0574F"))))
+
+SCHOOL = ('<rect width="160" height="120" fill="#CFE3F7"/><rect y="98" width="160" height="22" fill="#7FB07A"/>'
+          '<rect x="30" y="44" width="100" height="56" fill="#E7C9A0"/><polygon points="24,46 80,22 136,46" fill="#B6543C"/>'
+          + "".join(f'<rect x="{x}" y="{y}" width="12" height="12" fill="#A8CBF3" stroke="#FFFFFF" stroke-width="1.5"/>'
+                    for x in (40, 60, 96, 116) for y in (54, 76))
+          + '<rect x="72" y="72" width="16" height="28" fill="#7A4B2A"/><rect x="79" y="6" width="2" height="22" fill="#4A4E55"/>'
+          '<rect x="81" y="6" width="16" height="6" fill="#2F6FB7"/><rect x="81" y="12" width="16" height="6" fill="#F2C94C"/>'
+          '<circle cx="146" cy="84" r="12" fill="#3F7A4A"/><rect x="144" y="92" width="4" height="8" fill="#7A4B2A"/>')
+
+ART = {"landscape": LANDSCAPE, "hamster": _hamster_svg(), "forest": FOREST, "plate": PLATE, "ball": BALL,
+       "castle": CASTLE, "balloons": BALLOONS, "school": SCHOOL}
 
 
 def pic(s, x, y, w, h, art="landscape", squash=False, handles=False, corner_hl=False, side_hl=False, border=True):
