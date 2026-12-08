@@ -5,7 +5,8 @@
 мазки пензля робить мишкою (xdotool), і сама зберігає робочий .kra та експортує PNG.
 Учитель відкриває файл у Krita й показує учням, яким має бути результат.
 
-Запуск: python3 Tools/slides/krita_dodatky6.py [І-12 …] — без аргументів робить усі уроки.
+Запуск: python3 Tools/slides/krita_dodatky6.py [І-12 …] — без аргументів робить усі уроки;
+        python3 Tools/slides/krita_dodatky6.py plus — лише зразки нових завдань (krita_plus6.py).
 Файли: «Презентації уроків/6 клас/Додатки/Урок І-xx. …/Зразок — ….kra | .png»."""
 import os
 import sys
@@ -263,11 +264,49 @@ def i15():
          [:-1] + [{"zoom": 0.4}])
 
 
+# ---------------------------------------------------------------- нові завдання (krita_plus6.py, грудень 2026)
+def plus_i11():
+    import krita_plus6 as P
+    name = "піксельна ялинка 8 × 8 (шифровка)"
+    make("І-11", name, new_with(8, 8, "Ялинка", [("ялинка", P.pixel_png(P.YALYNKA, "yalynka_8.png"))], bg=False))
+    d = os.path.join(OUT, LESSON["І-11"])
+    im = Image.open(os.path.join(d, f"Зразок — {name}.png"))
+    im.resize((480, 480), Image.NEAREST).save(os.path.join(d, f"Зразок — {name} — збільшено.png"))
+
+
+def plus_i12():
+    import krita_plus6 as P
+    make("І-12", "сніжинка мультипензлем", P.snig_scene(zoom=0.7), P.SNIG_SET + P.SNIG_DRAW)
+
+
+def plus_i13():
+    import krita_plus6 as P
+    make("І-13", "дослід — растр і вектор після збільшення ×10", P.exp_scene(scale=1000, zoom=0.7))
+
+
+def plus_i14():
+    import krita_plus6 as P
+    make("І-14", "краєвид уночі — шари «ніч» і «зорі»", P.night_steps(filled=True, zoom=0.6))
+
+
+def plus_i15():
+    import krita_plus6 as P
+    make("І-15", "листівка-привітання (напис — окремий шар)", P.card_steps(zoom=0.6))
+
+
+PLUS = {"І-11": plus_i11, "І-12": plus_i12, "І-13": plus_i13, "І-14": plus_i14, "І-15": plus_i15}
 ALL = {"І-11": i11, "І-12": i12, "І-13": i13, "І-14": i14, "І-15": i15}
 
 if __name__ == "__main__":
-    for k in (sys.argv[1:] or ALL):
-        ALL[k]()
+    # python3 krita_dodatky6.py [І-12 …] — усі зразки уроку; «plus» — лише зразки нових завдань (krita_plus6)
+    args = sys.argv[1:]
+    if args == ["plus"]:
+        for f in PLUS.values():
+            f()
+    else:
+        for k in (args or ALL):
+            ALL[k]()
+            PLUS[k]()
 
 
 def zrazky_slide(d, lesson, notes=""):

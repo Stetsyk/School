@@ -256,6 +256,12 @@ class Shot(Extension):
             self.doc.setActiveNode(n2)
             self.doc.refreshProjection()
             return 600
+        if "scale" in st:                  # [ширина, висота] — як «Зображення → Масштабувати зображення до нового розміру…»
+            ww, hh = st["scale"]
+            self.doc.scaleImage(ww, hh, int(self.doc.xRes()), int(self.doc.yRes()), st.get("filter", "Bicubic"))
+            self.doc.waitForDone()
+            self.doc.refreshProjection()
+            return 1500
         if "wait" in st:
             return st["wait"]
         log("unknown step", st)
