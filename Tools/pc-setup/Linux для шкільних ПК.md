@@ -37,6 +37,8 @@ sudo reboot
 
 ## Корисне для слабких ПК
 
+Усе разом — що пришвидшує Chrome і Mint і скрипт `speedup-mint.sh` — у [[Швидкодія Chrome і Linux Mint на старих ПК]].
+
 - **zram** — стиснена пам'ять, найкращий виграш на 2–4 ГБ. На Ubuntu його вмикає `ubuntu-to-xfce.sh`, а на **Mint XFCE** — вручну, один раз на кожному ПК (див. нижче).
 
 ## zram на Linux Mint XFCE
