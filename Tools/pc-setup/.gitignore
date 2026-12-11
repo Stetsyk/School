@@ -1,0 +1,3 @@
+# Blender archives downloaded by install-blender.sh (200-300 MB) - keep on the USB stick, not in git
+blender-*.tar.xz
+*.part
