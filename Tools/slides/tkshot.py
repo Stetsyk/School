@@ -3,6 +3,8 @@
 Запуск (робить grafika.py): xvfb-run python3.12 tkshot.py приклад.py вихід.png [сценарій.json]
 Сценарій — список дій після старту: {"click": [x, y]}, {"key": "Left"}, {"drag": [[x,y],...]},
 {"type": [номер_поля, "текст"]}, {"button": номер}, {"steps": N} — скільки кадрів анімації прокрутити.
+Дія з полем "at" ({"at": 40, "key": "space"}) спрацьовує посеред анімації — одразу після кадру номер 40
+(кадри рахуються викликами time.sleep), а не наприкінці. Так знімаємо гру, де гравець натискає під час руху.
 """
 import json
 import os
@@ -52,6 +54,39 @@ def widgets(root, cls):
 _played = [False]
 
 
+def do(a, root):
+    canvases = widgets(root, tkinter.Canvas)
+    tgt = canvases[0] if canvases else root
+    if "click" in a:
+        x, y = a["click"]
+        tgt.event_generate("<Button-1>", x=x, y=y)
+        tgt.event_generate("<ButtonRelease-1>", x=x, y=y)
+    elif "drag" in a:
+        pts = a["drag"]
+        tgt.event_generate("<Button-1>", x=pts[0][0], y=pts[0][1])
+        for x, y in pts[1:]:
+            tgt.event_generate("<B1-Motion>", x=x, y=y)
+        tgt.event_generate("<ButtonRelease-1>", x=pts[-1][0], y=pts[-1][1])
+    elif "motion" in a:
+        x, y = a["motion"]
+        tgt.event_generate("<Motion>", x=x, y=y)
+    elif "key" in a:
+        tgt.focus_force()
+        root.update()
+        tgt.event_generate(f"<{a['key']}>" if len(a["key"]) > 1 else a["key"])
+    elif "type" in a:
+        i, txt = a["type"]
+        e = widgets(root, tkinter.Entry)[i]
+        e.delete(0, "end")
+        e.insert(0, txt)
+    elif "scale" in a:
+        i, v = a["scale"]
+        widgets(root, tkinter.Scale)[i].set(v)
+    elif "button" in a:
+        widgets(root, tkinter.Button)[a["button"]].invoke()
+    root.update()
+
+
 def play():
     if _played[0]:
         raise Done
@@ -59,36 +94,8 @@ def play():
     root = find_root()
     root.update()
     for a in scenario:
-        canvases = widgets(root, tkinter.Canvas)
-        tgt = canvases[0] if canvases else root
-        if "click" in a:
-            x, y = a["click"]
-            tgt.event_generate("<Button-1>", x=x, y=y)
-            tgt.event_generate("<ButtonRelease-1>", x=x, y=y)
-        elif "drag" in a:
-            pts = a["drag"]
-            tgt.event_generate("<Button-1>", x=pts[0][0], y=pts[0][1])
-            for x, y in pts[1:]:
-                tgt.event_generate("<B1-Motion>", x=x, y=y)
-            tgt.event_generate("<ButtonRelease-1>", x=pts[-1][0], y=pts[-1][1])
-        elif "motion" in a:
-            x, y = a["motion"]
-            tgt.event_generate("<Motion>", x=x, y=y)
-        elif "key" in a:
-            tgt.focus_force()
-            root.update()
-            tgt.event_generate(f"<{a['key']}>" if len(a["key"]) > 1 else a["key"])
-        elif "type" in a:
-            i, txt = a["type"]
-            e = widgets(root, tkinter.Entry)[i]
-            e.delete(0, "end")
-            e.insert(0, txt)
-        elif "scale" in a:
-            i, v = a["scale"]
-            widgets(root, tkinter.Scale)[i].set(v)
-        elif "button" in a:
-            widgets(root, tkinter.Button)[a["button"]].invoke()
-        root.update()
+        if "at" not in a:
+            do(a, root)
     snap()
 
 
@@ -114,6 +121,9 @@ _real_sleep = time.sleep
 
 def fake_sleep(s):
     _count[0] += 1
+    for a in scenario:
+        if a.get("at") == _count[0]:
+            do(a, find_root())
     if steps_limit is not None and _count[0] >= steps_limit:
         play()
 
