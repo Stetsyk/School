@@ -1,4 +1,5 @@
-"""Python, урок 24. Черепашка-художниця: функції, цикли й random у графіці. Проєкт «Композиція».
+"""Python, урок 24. Черепашка advanced: функції, цикли й random у графіці. Проєкт «Композиція».
+Раніше звався «Черепашка-художниця»; перед ним тепер урок 23а «Черепашка — змінні й умови» (urok23a.py).
 Переписано в стилі уроку 23: ті самі команди turtle.*, справжні скриншоти, короткий код і практика в три рівні."""
 import os
 from deck import Deck, c, esc, shot, REPO, INK, INK2, ORANGE, BLUE, DARK_BG, PAPER
@@ -6,7 +7,7 @@ from deck import Deck, c, esc, shot, REPO, INK, INK2, ORANGE, BLUE, DARK_BG, PAP
 os.environ["TURTLE_SIZE"] = "[480, 360]"
 os.environ["TURTLE_PEN"] = "3"
 
-d = Deck("Черепашка-художниця", kind="python", topic="Черепашка-художниця")
+d = Deck("Черепашка advanced", kind="python", topic="Черепашка advanced")
 
 
 def t(body, bg=None, hide=True, seed=None):
@@ -100,7 +101,7 @@ turtle.pencolor("white")
 turtle.write("Автор: Олена", font=("Arial", 14, "bold"))'''
 
 # 1 — титул
-s = d.title("Python", "Черепашка-художниця", "Функції, цикли й випадок",
+s = d.title("Python", "Черепашка advanced", "Функції, цикли й випадок",
             notes="Минулого уроку черепашка малювала окремі фігури. Сьогодні з тих самих команд вийдуть візерунки й картини: "
                   "ми навчимо черепашку власних команд і дозволимо випадку обирати кольори. Наприкінці — проєкт «Композиція».")
 s.window(1180, 150, 600, shot(t(COMPOSITION, bg="midnightblue", seed=7)), title="Композиція")
@@ -385,5 +386,5 @@ for i in range(6):
 turtle.penup()
 turtle.goto(100, 50)''', size=26, framed=False)
 
-out = os.path.join(REPO, "Презентації уроків", "Python", "Урок 24. Черепашка-художниця.html")
+out = os.path.join(REPO, "Презентації уроків", "Python", "Урок 24. Черепашка advanced.html")
 print(d.save(out), len(d.slides))
