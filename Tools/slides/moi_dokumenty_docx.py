@@ -2,9 +2,9 @@
 
 Дані — з `moi_dokumenty.THEMES` (ті самі, що на слайдах-зразках). Фото — умовні малюнки з `dokument.ART`,
 перетворені в PNG через Chrome. Фото стоїть з обтіканням «навколо» (wrapSquare), шапка таблиці жирна з заливкою,
-сторінка A4 (тема 6 — альбомна). Мініатюру PNG робить LibreOffice (через тимчасовий PDF) + pdftoppm.
+сторінка A4 (тема ⭐ — альбомна). Мініатюру PNG робить LibreOffice (через тимчасовий PDF) + pdftoppm.
 
-Запуск: python3 Tools/slides/moi_dokumenty_docx.py  (потрібні python-docx, playwright + google-chrome, soffice, pdftoppm)
+Запуск: python3 Tools/slides/moi_dokumenty_docx.py [ключі тем]  (потрібні python-docx, playwright + google-chrome, soffice, pdftoppm)
 """
 import os
 import shutil
@@ -136,10 +136,13 @@ def build(t, png, path):
     doc.save(path)
 
 
-def main():
+def main(keys=None):
+    """keys — ключі тем, які перезібрати (python3 moi_dokumenty_docx.py game diy); без них — усі."""
     os.makedirs(OUT, exist_ok=True)
     tmp = tempfile.mkdtemp()
     for t in THEMES:
+        if keys and t["key"] not in keys:
+            continue
         png = os.path.join(tmp, t["key"] + ".png")
         art_png(t["art"], png)
         base = os.path.join(OUT, f"Зразок — {t['name']}")
@@ -154,4 +157,5 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+    main(sys.argv[1:] or None)

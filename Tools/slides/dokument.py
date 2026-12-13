@@ -87,8 +87,48 @@ SCHOOL = ('<rect width="160" height="120" fill="#CFE3F7"/><rect y="98" width="16
           '<rect x="81" y="6" width="16" height="6" fill="#2F6FB7"/><rect x="81" y="12" width="16" height="6" fill="#F2C94C"/>'
           '<circle cx="146" cy="84" r="12" fill="#3F7A4A"/><rect x="144" y="92" width="4" height="8" fill="#7A4B2A"/>')
 
+GAME = ('<rect width="160" height="120" fill="#C79A6B"/><rect y="0" width="160" height="10" fill="#B4885A"/>'
+        '<rect x="14" y="14" width="96" height="96" rx="4" fill="#FBF6EA" stroke="#2F3033" stroke-width="1.5"/>'
+        + "".join(f'<rect x="{18 + 11 * (i % 8)}" y="{18 if i < 8 else 95}" width="11" height="11" '
+                  f'fill="{("#E0574F", "#2F6FB7", "#F2C94C", "#7FB07A")[i % 4]}" stroke="#FBF6EA" stroke-width="1"/>'
+                  for i in range(16))
+        + "".join(f'<rect x="{18 if j < 6 else 95}" y="{29 + 11 * (j % 6)}" width="11" height="11" '
+                  f'fill="{("#7FB07A", "#E0574F", "#2F6FB7", "#F2C94C")[j % 4]}" stroke="#FBF6EA" stroke-width="1"/>'
+                  for j in range(12))
+        + '<circle cx="62" cy="62" r="15" fill="#F2C94C" stroke="#B85F1E" stroke-width="2"/>'
+        '<path d="M55 62 L60 67 L70 56" fill="none" stroke="#B85F1E" stroke-width="3"/>'
+        '<path d="M24 33 a4 4 0 1 1 0.1 0 Z M21 46 L27 46 L25 36 L23 36 Z" fill="#2F6FB7"/>'
+        '<path d="M101 89 a4 4 0 1 1 0.1 0 Z M98 102 L104 102 L102 92 L100 92 Z" fill="#E0574F"/>'
+        '<g transform="rotate(-12 132 44)"><rect x="118" y="30" width="28" height="28" rx="5" fill="#FFFFFF" '
+        'stroke="#2F3033" stroke-width="1.5"/>'
+        + "".join(f'<circle cx="{cx}" cy="{cy}" r="2.6" fill="#2F3033"/>' for cx, cy in ((125, 37), (132, 44), (139, 51)))
+        + '</g><g transform="rotate(14 136 86)"><rect x="122" y="72" width="28" height="28" rx="5" fill="#FFFFFF" '
+        'stroke="#2F3033" stroke-width="1.5"/>'
+        + "".join(f'<circle cx="{cx}" cy="{cy}" r="2.6" fill="#2F3033"/>'
+                  for cx, cy in ((129, 79), (143, 79), (129, 93), (143, 93)))
+        + '</g>')
+
+FEEDER = ('<rect width="160" height="120" fill="#D8E6F3"/><rect y="98" width="160" height="22" fill="#FFFFFF"/>'
+          '<path d="M0 24 Q60 18 160 30" stroke="#6B4A33" stroke-width="7" fill="none"/>'
+          '<path d="M118 28 Q130 14 146 10" stroke="#6B4A33" stroke-width="4" fill="none"/>'
+          '<path d="M0 20 Q60 13 160 25" stroke="#FFFFFF" stroke-width="3" fill="none"/>'
+          '<path d="M80 22 V40" stroke="#4A4E55" stroke-width="1.5"/>'
+          '<polygon points="56,52 80,38 104,52" fill="#2F6FB7"/>'
+          '<rect x="58" y="52" width="44" height="52" fill="#F7F9FB" stroke="#2F3033" stroke-width="1.5"/>'
+          '<rect x="58" y="58" width="44" height="8" fill="#F2C94C"/>'
+          '<rect x="66" y="70" width="28" height="22" rx="3" fill="#6B4A33"/>'
+          + "".join(f'<ellipse cx="{x}" cy="90" rx="2.2" ry="1.4" fill="#2F3033"/>' for x in (71, 76, 81, 86, 89))
+          + '<rect x="48" y="94" width="64" height="3" fill="#A0703E"/>'
+          '<ellipse cx="44" cy="86" rx="11" ry="9" fill="#F2C94C"/><ellipse cx="38" cy="78" rx="7" ry="7" fill="#2F3033"/>'
+          '<ellipse cx="38.5" cy="79" rx="4.2" ry="3.6" fill="#FFFFFF"/><circle cx="36.5" cy="77.5" r="1.3" fill="#2F3033"/>'
+          '<path d="M46 84 Q58 82 60 92 L50 92 Z" fill="#6E9CC9"/><path d="M33 80 L28 82 L33 82 Z" fill="#2F3033"/>'
+          '<path d="M41 84 Q43 90 44 95" stroke="#2F3033" stroke-width="2.4" fill="none"/>'
+          + "".join(f'<circle cx="{x}" cy="{y}" r="1.8" fill="#FFFFFF"/>'
+                    for x, y in ((14, 44), (30, 60), (122, 46), (140, 66), (112, 78), (20, 92), (148, 40), (128, 90))))
+
 ART = {"landscape": LANDSCAPE, "hamster": _hamster_svg(), "forest": FOREST, "plate": PLATE, "ball": BALL,
-       "castle": CASTLE, "balloons": BALLOONS, "school": SCHOOL}
+       "castle": CASTLE, "balloons": BALLOONS, "school": SCHOOL,
+       "game": GAME, "feeder": FEEDER}
 
 
 def pic(s, x, y, w, h, art="landscape", squash=False, handles=False, corner_hl=False, side_hl=False, border=True):

@@ -1,8 +1,8 @@
 """6 клас, урок І-10а. Практикум «Мої документи» — додатковий практичний урок після підсумку з теми «Текстові документи».
 
 Ідея: той самий каркас, що й у «Поході до лісу» (заголовок, фото з підписом, маркований і нумерований список,
-таблиця), але кожен учень обирає одну з шести тем і вписує СВОЇ дані: рецепт родини, свій тиждень, улюбленця,
-опитування однокласників, подорож мрії, запрошення (⭐ — альбомна сторінка).
+таблиця), але кожен учень обирає одну з восьми тем і вписує СВОЇ дані: рецепт родини, свій тиждень, улюбленця,
+опитування однокласників, подорож мрії, улюблену гру, саморобку, запрошення (⭐ — альбомна сторінка).
 Будуємо документ крок за кроком: перед кожним «Зроби зараз» — слайд зі справжнім скріном Google Документів,
 а на самому «Зроби зараз» — таблиця «твоя тема → що писати», щоб слайд був самодостатній для всіх тем одразу.
 Теми й зразки — `moi_dokumenty.py`, справжні .docx/.pdf у «Додатки» — `moi_dokumenty_docx.py`.
@@ -38,7 +38,7 @@ def wtable(s, x, y, widths, rows, size=24, min_h=70, aligns=None):
             st = (f"font-weight:700;color:{PAPER};background:{DARK_BG};" if r == 0 else
                   f"color:{INK};background:rgba(238,241,245,0.7);")
             just = {"left": "flex-start", "center": "center"}[aligns[ci]]
-            cells.append(f'<div style="min-height:{min_h if r else int(min_h * .8)}px;padding:8px 16px;box-sizing:border-box;'
+            cells.append(f'<div style="min-height:{min_h if r else int(min_h * .7)}px;padding:6px 14px;box-sizing:border-box;'
                          f'display:flex;flex-direction:column;justify-content:center;align-items:{just};text-align:{aligns[ci]};{st}{br}{bb}">'
                          f'<p style="font-size:{size}px;line-height:1.25">{val}</p></div>')
     tmpl = " ".join(f"{w}px" for w in widths)
@@ -48,9 +48,10 @@ def wtable(s, x, y, widths, rows, size=24, min_h=70, aligns=None):
 
 
 def theme_table(s, x, y, widths, head, cols, row_h=78, size=24, aligns=None):
-    """Таблиця «тема → що писати» для всіх шести тем — щоб слайд «Зроби зараз» був самодостатній."""
+    """Таблиця «тема → що писати» для всіх тем — щоб слайд «Зроби зараз» був самодостатній."""
     rows = [head] + [[f"<b>{tnum(t)}</b> {t['name']}"] + [f(t) for f in cols] for t in THEMES]
-    wtable(s, x, y, widths, rows, size=size, min_h=row_h, aligns=aligns)
+    # вісім тем мають влізти до низу слайда: рядки не вищі за 84, шрифт не більший за 24
+    wtable(s, x, y, widths, rows, size=min(size, 24), min_h=min(row_h, 84), aligns=aligns)
 
 
 # 1 — титул
@@ -145,23 +146,25 @@ s = d.slide("Оберіть тему",
             "на альбомній сторінці, для тих, хто впевнений або вже зробив одну.\n"
             "Опитування (тема 4) — найживіше: треба просто зараз розпитати чотирьох однокласників. Більше двох-трьох "
             "«опитувальників» на клас не беремо, щоб не заважали одне одному.\n"
+            "Тема 7 «Зроби сам»: саму саморобку робимо вдома (ножиці — з дорослим), а сьогодні — документ-інструкцію; "
+            "таблицю «Хто прилітав» можна заповнити вигаданими даними й доповнити справжніми за тиждень.\n"
             "Далі покажу кожну тему зі зразком — гортаємо швидко, по хвилині.")
 s.h2("Оберіть тему")
 for k, t in enumerate(THEMES):
-    x = 128 + (k % 3) * 568
-    y = 220 + (k // 3) * 350
-    s.box(x, y, 528, 320, "orange" if t.get("star") else ("blue" if k == 0 else "light"))
-    s.raw(f'<div style="position:absolute;left:{x + 28}px;top:{y + 28}px;width:150px;height:113px;border:2px solid #3E3F42;'
+    x = 128 + (k % 4) * 424
+    y = 220 + (k // 4) * 350
+    s.box(x, y, 392, 320, "orange" if t.get("star") else ("blue" if k == 0 else "light"))
+    s.raw(f'<div style="position:absolute;left:{x + 24}px;top:{y + 24}px;width:150px;height:113px;border:2px solid #3E3F42;'
           f'border-radius:6px;overflow:hidden;box-sizing:border-box"><svg width="100%" height="100%" viewBox="0 0 160 120" '
           f'preserveAspectRatio="xMidYMid slice">{ART[t["art"]]}</svg></div>')
-    s.text(x + 200, y + 28, 300, 113, f"<b>{t['letter']}</b>", size=88, weight=800,
+    s.text(x + 200, y + 24, 170, 113, f"<b>{t['letter']}</b>", size=88, weight=800,
            color=ORANGE if t.get("star") else BLUE, valign="center", lh=1)
-    s.text(x + 28, y + 160, 472, 60, f"<b>{t['name']}</b>", size=36)
-    s.text(x + 28, y + 220, 472, 90, t["who"], size=27, color=INK2, lh=1.25)
+    s.text(x + 24, y + 156, 352, 60, f"<b>{t['name']}</b>", size=32)
+    s.text(x + 24, y + 212, 352, 100, t["who"], size=26, color=INK2, lh=1.25)
 s.note(950, "Не можете обрати? Беріть <b>тему 1</b>.", size=30)
 
 # 8–13 — теми: повне завдання зі зразком
-KFIT = {"recipe": 1.32, "week": 1.38, "pet": 1.3, "survey": 1.3, "trip": 1.26}
+KFIT = {"recipe": 1.32, "week": 1.38, "pet": 1.3, "survey": 1.3, "trip": 1.26, "game": 1.3, "diy": 1.3}
 for t in THEMES:
     head = " · ".join(c(h) for h in t["table"][1][0])
     rows = len(t["table"][1])
@@ -181,7 +184,7 @@ for t in THEMES:
               f"Фото: <b>Вставити → Зображення → Шукати в Інтернеті</b>, слово {c(t['search'])}. За кут, обтікання, "
               "підпис курсивом.",
               "<b>Файл → Завантажити → Документ PDF</b>."]
-    s = d.task(f"Тема {t['letter']}. {t['name']}" if not t.get("star") else f"⭐ Тема 6. {t['name']}",
+    s = d.task(f"Тема {t['letter']}. {t['name']}" if not t.get("star") else f"⭐ Тема {len(THEMES)}. {t['name']}",
                f"Зразок праворуч — лише приклад. Дані учень пише свої: {t['own']}\n"
                "Слабшим можна взяти каркас зразка і змінити хоча б половину даних на свої — це рівень 1.\n"
                "Що побачити на екрані, щоб зарахувати: назва файлу з прізвищем, один заголовок, два списки по 5 пунктів, "
@@ -213,7 +216,7 @@ with s.frame():
 
 # 15 — зроби зараз: документ і заголовок
 s = d.now("Зроби зараз: документ і заголовок",
-          "Кожен створює документ своєї теми. Таблиця праворуч — для всіх шести тем одразу, ніхто не губиться.\n"
+          "Кожен створює документ своєї теми. Таблиця праворуч — для всіх восьми тем одразу, ніхто не губиться.\n"
           "Заголовок — свій! «Сирники від бабусі» — лише приклад, у вас може бути «Вареники з вишнями».\n"
           "Зарахувати: назва файлу «Тема — Прізвище»; один заголовок 20, жирний, по центру.", minutes=3)
 s.steps(["Створіть новий документ.",
@@ -344,9 +347,9 @@ with s.frame():
            "<b>Простий текст (.txt)</b> — таблиця й фото зникнуть.", kind="orange", title_size=32, body_size=28,
            valign="flex-start")
 
-# 24 — ⭐ альбомна сторінка (для теми 6)
+# 24 — ⭐ альбомна сторінка (для теми ⭐)
 s = d.slide("⭐ Альбомна сторінка",
-            "Для теми 6 (запрошення) і для сильних. 1 — «Файл», 2 — «Налаштування сторінки». У вікні 3 — «Альбомна», "
+            "Для теми ⭐ (запрошення) і для сильних. 1 — «Файл», 2 — «Налаштування сторінки». У вікні 3 — «Альбомна», "
             "4 — OK. Заодно перевіряємо папір: A4, а не Letter.\n"
             "Питаємо: «Що ще буває в альбомній орієнтації?» → грамоти, розклади, широкі таблиці.")
 s.h2("⭐ Альбомна сторінка", size=64, top=104)
@@ -426,7 +429,7 @@ s.steps(["Оберіть тему з таблиці праворуч.",
          "Біля фото стрілкою: яке обтікання й чому."], w=760, size=28, gap=18)
 theme_table(s, 960, 216, [300, 260, 272], ["Тема", "Маркований", "Нумерований"],
             [lambda t: t["ul"][0], lambda t: t["ol"][0]], row_h=100, size=23)
-s.text(960, 930, 832, 60, "Таблиця кожної теми — у «Без світла 2».", size=24, color=INK2)
+s.text(128, 900, 760, 60, "Таблиця кожної теми — у «Без світла 2».", size=24, color=INK2)
 
 # 30 — без світла 2: таблиця з моїми даними
 s = d.task("Без світла 2: таблиця з моїми даними",
@@ -482,23 +485,23 @@ patient(s, 980, 200, 812, 660)
 pngs = [os.path.join(ADD_DIR, f"Зразок — {t['name']}.png") for t in THEMES]
 if all(os.path.exists(p) for p in pngs):
     s = d.slide("Готові зразки",
-                "Готові документи до всіх шести тем — у сховищі: «Презентації уроків/6 клас/Додатки/" + LESSON + "».\n"
+                "Готові документи до всіх восьми тем — у сховищі: «Презентації уроків/6 клас/Додатки/" + LESSON + "».\n"
                 ".docx можна відкрити в Google Документах (завантажити на Диск → Відкрити за допомогою Google Документів) — "
                 "видно справжні списки, таблицю з шапкою й фото з обтіканням. PDF для порівняння — Файл → Завантажити.\n"
                 "Показуємо зразок своєї теми тим, хто загубився, або наприкінці для самоперевірки.")
     s.h2("Готові зразки")
     s.sub("Папка <b>Додатки / " + LESSON + "</b>: .docx до кожної теми", size=30)
     for i, (t, p) in enumerate(zip(THEMES, pngs)):
-        x = 128 + i * 282
-        w = 262
+        x = 128 + i * 210
+        w = 194
         from PIL import Image
         im = Image.open(p)
         h = int(w * im.height / im.width)
-        top = 330 + (370 - h if t.get("landscape") else 0)
+        top = 330 + (275 - h if t.get("landscape") else 0)
         s.raw(f'<div style="position:absolute;left:{x}px;top:{top}px;width:{w}px;height:{h}px;border:2px solid #2F3033;'
               f'border-radius:6px;overflow:hidden;box-sizing:border-box;background:#fff;'
               f'box-shadow:0 8px 24px rgba(30,40,60,0.18)"><img alt="" src="{data_uri(p)}" style="width:100%;height:100%"></div>')
-        s.text(x, 720, w, 90, f"<b>{tnum(t)}</b> {t['name']}", size=25, align="center", lh=1.2)
+        s.text(x - 6, 640, w + 12, 100, f"<b>{tnum(t)}</b> {t['name']}", size=24, align="center", lh=1.2)
 
 # останній слайд — як оцінюємо
 d.rubric([("Файл і заголовок", "назва з прізвищем; один заголовок", "1"),
