@@ -18,7 +18,7 @@ for i in range(60):
     s = полотно.create_oval(x, y, x + 8, y + 8, fill="white")
     сніжинки.append(s)
 
-while True:
+for i in range(10000):
     for s in сніжинки:
         полотно.move(s, 0, 3)
         if полотно.coords(s)[1] > 600:      # упала за низ —

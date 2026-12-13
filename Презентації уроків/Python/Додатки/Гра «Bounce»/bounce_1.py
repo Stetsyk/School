@@ -20,7 +20,7 @@ dy = 4
 удари = 0
 кути = 0
 
-while True:
+for i in range(10000):
     полотно.move(мяч, dx, dy)
     x1, y1, x2, y2 = полотно.coords(мяч)
 

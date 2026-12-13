@@ -34,7 +34,7 @@ dx = 5
 dy = 4
 рахунок = 0
 
-while True:
+for i in range(10000):
     полотно.move(мяч, dx, dy)
     x1, y1, x2, y2 = полотно.coords(мяч)
 

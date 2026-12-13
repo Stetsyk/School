@@ -242,7 +242,7 @@ for i in range(80):
     сніжинки.append(полотно.create_oval(x, y, x + 6, y + 6,
                                         fill="white", outline=""))
 
-while True:
+for i in range(10000):
     for с in сніжинки:
         полотно.move(с, random.randint(-1, 1), 2)
         if полотно.coords(с)[1] > 600:
