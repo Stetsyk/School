@@ -93,7 +93,11 @@ def kfull(scenario, xdo=None):
 def kk(scenario, xdo=None, parts=((0, 0, 1366, 768),), marks=(), nums=None, layout=None):
     """Справжній скрін Krita → шматки parts (у точках) → позначки marks (x0, y0, x1, y1, бік) з номерами кроків.
     nums: None — 1, 2, 3…; кортеж — свої номери; False — без номерів. layout="row" — шматки поруч."""
-    png = kshot(scenario, xdo, scale=2)
+    return kk_png(kshot(scenario, xdo, scale=2), parts, marks, nums, layout)
+
+
+def kk_png(png, parts=((0, 0, 1366, 768),), marks=(), nums=None, layout=None):
+    """Те саме, що kk, але з готового скріна (напр. знімка посеред роботи kshot.snaps[…], scale=2)."""
     src = json.dumps([png, list(parts), list(marks), nums, layout], ensure_ascii=False)
     src += open(os.path.join(HERE, "kroky.py"), encoding="utf-8").read()
     h = hashlib.md5(src.encode()).hexdigest()[:14]

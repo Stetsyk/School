@@ -36,9 +36,23 @@ Krita запускається під віртуальним дисплеєм (X
     {"hide": "назва"}                  — вимкнути око шару
     {"active": "назва"}                — зробити шар активним
     {"raise_to_top": "назва"}          — перенести шар на верх стопки
+    {"raise_docker": "sharedtooldocker"} — відкрити вкладку панелі («Параметри інструмента»)
+    {"select_shape": "ellipse", "at": [x, y, w, h], "mode": "add"} — виділення-еліпс / "rect" / "poly" (at — точки);
+                                         mode: replace (типово) · add (додати) · subtract (відняти)
+    {"fill": "#F7E9A0"}                — залити виділення кольором на активному шарі (як «Заливка»)
+    {"deselect": true}                 — зняти виділення
+    {"vlayer": "назва"}                — порожній векторний шар
+    {"group": ["Зима", ["сніг", "небо"]], "collapsed": false} — скласти шари в групу
+    {"show": "назва"}                  — увімкнути око шару
+    {"layer_above": ["будинок", "паркан"]} — новий шар малювання над шаром «будинок» (як «+» над активним)
+    {"type_text": "паркан"}            — вписати текст у поле з фокусом (напр. назву шару після подвійного кліку)
     {"wait": 500}                      — пауза, мс
 xdo — команди xdotool, які виконуються ззовні вже після сценарію (наприклад, "mousemove 300 200",
-"click 1", "key ctrl+z"); можна "sleep 0.5".
+"click 1", "key ctrl+z"); можна "sleep 0.5". Словник (або список словників) серед xdo — це кроки сценарію, які
+Krita виконає саме в цю мить: так справжньою мишкою малюють етапами, а колір чи збереження вставляють посередині:
+    xdo=["mousemove 400 300", "mousedown 1", …, "mouseup 1", {"fg": "#FFFFFF"}, "key shift+BackSpace",
+         {"export_png": "/шлях/етап2.png"}, {"snap": "етап2"}]
+{"snap": "назва"} — знімок усього екрана саме в цю мить; шляхи знімків після виклику — у словнику kshot.snaps.
 """
 import hashlib
 import json
@@ -71,6 +85,11 @@ from PyQt5.QtWidgets import QApplication
 SC = os.environ.get("KSHOT_SCENARIO")
 FLAG = os.environ.get("KSHOT_FLAG")
 W, H = [int(v) for v in os.environ.get("KSHOT_SCREEN", "1366x768").split("x")]
+
+
+def Qt_NoPen():
+    from PyQt5.QtCore import Qt
+    return Qt.NoPen
 
 
 def log(*a):
@@ -262,6 +281,124 @@ class Shot(Extension):
             self.doc.waitForDone()
             self.doc.refreshProjection()
             return 1500
+        if "layer_above" in st:            # ["над яким шаром", "назва"] — новий шар малювання, як «+» над активним
+            after, name = st["layer_above"]
+            node = self.doc.nodeByName(after)
+            layer = self.doc.createNode(name, "paintlayer")
+            node.parentNode().addChildNode(layer, node)
+            self.doc.setActiveNode(layer)
+            self.doc.refreshProjection()
+            return 700
+        if "type_text" in st:              # набрати текст у поле, що зараз у фокусі (xdotool плутає кирилицю)
+            fw = QApplication.focusWidget()
+            if fw is not None and hasattr(fw, "insert"):
+                fw.insert(st["type_text"])
+            elif fw is not None and hasattr(fw, "insertPlainText"):
+                fw.insertPlainText(st["type_text"])
+            else:
+                log("no text field", fw)
+            return 300
+        if "bg" in st:
+            from krita import ManagedColor
+            mc = ManagedColor.fromQColor(QColor(st["bg"]), w.activeView().canvas())
+            w.activeView().setBackGroundColor(mc)
+            return 300
+        if "combo" in st:                  # вибрати пункт у списку «Параметрів інструмента»: {"combo": "Без контуру"}
+            from PyQt5.QtWidgets import QComboBox
+            done = False
+            for dw in k.dockers():
+                if dw.objectName() != "sharedtooldocker":
+                    continue
+                for cb in dw.findChildren(QComboBox):
+                    items = [cb.itemText(i) for i in range(cb.count())]
+                    if st["combo"] in items and cb.isVisible():
+                        cb.setCurrentIndex(items.index(st["combo"]))
+                        done = True
+                        break
+            if not done:
+                log("no combo item", st["combo"])
+            return 500
+        if "raise_docker" in st:           # показати вкладку панелі (напр. sharedtooldocker — «Параметри інструмента»)
+            for dw in k.dockers():
+                if dw.objectName() == st["raise_docker"]:
+                    dw.show()
+                    dw.raise_()
+            return 600
+        if "select_shape" in st:           # {"select_shape": "ellipse"|"rect"|"poly", "at": [...], "mode": "add"|"subtract"}
+            from krita import Selection
+            from PyQt5.QtGui import QPolygonF
+            ww, hh = self.doc.width(), self.doc.height()
+            m = QImage(ww, hh, QImage.Format_Grayscale8)
+            m.fill(0)
+            p = QPainter(m)
+            p.setRenderHint(QPainter.Antialiasing)
+            p.setPen(Qt_NoPen())
+            p.setBrush(QColor(255, 255, 255))
+            a = st["at"]
+            if st["select_shape"] == "ellipse":
+                from PyQt5.QtCore import QRectF
+                p.drawEllipse(QRectF(*[float(v) for v in a]))
+            elif st["select_shape"] == "rect":
+                p.drawRect(*[int(v) for v in a])
+            else:
+                p.drawPolygon(QPolygonF([QPointF(*pt) for pt in a]))
+            p.end()
+            raw = bytes(m.constBits().asstring(m.bytesPerLine() * hh))
+            if m.bytesPerLine() != ww:
+                raw = b"".join(raw[r * m.bytesPerLine():r * m.bytesPerLine() + ww] for r in range(hh))
+            sel = Selection()
+            sel.resize(ww, hh)
+            sel.setPixelData(raw, 0, 0, ww, hh)
+            old = self.doc.selection()
+            mode = st.get("mode", "replace")
+            if old is not None and mode == "add":
+                old.add(sel)
+                sel = old
+            elif old is not None and mode == "subtract":
+                old.subtract(sel)
+                sel = old
+            self.doc.setSelection(sel)
+            return 600
+        if "fill" in st:                   # залити виділення (або весь шар) кольором — як «Заливка» по виділенню
+            from krita import ManagedColor
+            mc = ManagedColor.fromQColor(QColor(st["fill"]), w.activeView().canvas())
+            w.activeView().setForeGroundColor(mc)
+            k.action("fill_selection_foreground_color").trigger()
+            self.doc.waitForDone()
+            return 700
+        if "deselect" in st:
+            k.action("deselect").trigger()
+            return 400
+        if "vlayer" in st:                 # порожній векторний шар
+            layer = self.doc.createVectorLayer(st["vlayer"])
+            self.doc.rootNode().addChildNode(layer, None)
+            self.doc.setActiveNode(layer)
+            return 500
+        if "group" in st:                  # ["назва групи", [шари, згори вниз]] — сховати шари в групу
+            name, kids = st["group"]
+            root = self.doc.rootNode()
+            nodes = [self.doc.nodeByName(n) for n in kids]
+            g = self.doc.createGroupLayer(name)
+            root.addChildNode(g, nodes[0])
+            for n in reversed(nodes):
+                n2 = n.duplicate()
+                n2.setName(n.name())
+                n2.setVisible(n.visible())
+                n2.setOpacity(n.opacity())
+                g.addChildNode(n2, None)
+                n.remove()
+            if st.get("collapsed"):
+                g.setCollapsed(True)
+            self.doc.setActiveNode(g)
+            self.doc.refreshProjection()
+            return 700
+        if "show" in st:
+            self.doc.nodeByName(st["show"]).setVisible(True)
+            self.doc.refreshProjection()
+            return 400
+        if "rename_doc" in st:
+            self.doc.setName(st["rename_doc"])
+            return 200
         if "wait" in st:
             return st["wait"]
         log("unknown step", st)
@@ -279,7 +416,11 @@ class Shot(Extension):
             os.remove(more)
             for st in steps:
                 try:
-                    self.save(st)
+                    if "save_kra" in st or "export_png" in st:
+                        self.save(st)
+                    else:                       # звичайний крок сценарію посеред дій мишки
+                        self.doc = Krita.instance().activeDocument() or self.doc
+                        self.do(st)
                 except Exception as e:
                     log("ERR", st, repr(e))
             open(FLAG + ".more.ok", "w").write("ok")
@@ -347,7 +488,10 @@ def kshot(scenario, xdo=None, crop=None, screen=None, scale=1, save=None):
     key = hashlib.md5(json.dumps([scenario, xdo, crop, SCREEN, PLUGIN_INIT, scale, save], ensure_ascii=False).encode()
                       + b"".join(open(st["open"], "rb").read() for st in scenario if "open" in st)).hexdigest()[:16]
     png = os.path.join(CACHE, "krita-" + key + ".png")
-    if os.path.exists(png) and not save:
+    snaps = {c["snap"]: os.path.join(CACHE, f"krita-{key}-{c['snap']}.png") for c in (xdo or [])
+             if isinstance(c, dict) and "snap" in c}
+    kshot.snaps = snaps
+    if os.path.exists(png) and not save and all(os.path.exists(v) for v in snaps.values()):
         return png
     home = tempfile.mkdtemp(prefix="kshot-")
     scen = os.path.join(home, "scenario.json")
@@ -369,20 +513,30 @@ def kshot(scenario, xdo=None, crop=None, screen=None, scale=1, save=None):
                                    (open(flag + ".log").read() if os.path.exists(flag + ".log") else "") +
                                    open(os.path.join(home, "krita.out")).read()[-1500:])
             time.sleep(0.5)
+        def send(steps):
+            json.dump(steps, open(flag + ".more", "w", encoding="utf-8"), ensure_ascii=False)
+            t1 = time.time()
+            while not os.path.exists(flag + ".more.ok"):
+                if time.time() - t1 > 90:
+                    raise RuntimeError("Krita не виконала кроки: " + json.dumps(steps, ensure_ascii=False)[:300])
+                time.sleep(0.2)
+            os.remove(flag + ".more.ok")
+            time.sleep(0.5)
+
         for cmd in (xdo or []):
-            if cmd.startswith("sleep"):
+            if isinstance(cmd, dict) and "snap" in cmd:   # знімок екрана посеред роботи: {"snap": "етап2"}
+                time.sleep(cmd.get("wait", 0.8))
+                subprocess.run(["import", "-window", "root", snaps[cmd["snap"]]], env=env, check=True)
+            elif isinstance(cmd, (dict, list)):   # крок(и) сценарію посеред дій мишки: {"fg": "#fff"}, {"export_png": …}
+                send(cmd if isinstance(cmd, list) else [cmd])
+            elif cmd.startswith("sleep"):
                 time.sleep(float(cmd.split()[1]))
             else:
                 subprocess.run(["xdotool"] + _scale_cmd(cmd, scale), env=env, check=False)
                 time.sleep(0.4)
         time.sleep(1.0)
         if save:
-            json.dump(save, open(flag + ".more", "w", encoding="utf-8"), ensure_ascii=False)
-            t0 = time.time()
-            while not os.path.exists(flag + ".more.ok"):
-                if time.time() - t0 > 90:
-                    raise RuntimeError("Krita не зберегла файл: " + open(flag + ".log").read()[-800:])
-                time.sleep(0.5)
+            send(save)
         raw = os.path.join(home, "raw.png")
         subprocess.run(["import", "-window", "root", raw], env=env, check=True)
         if crop:
