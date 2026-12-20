@@ -19,8 +19,7 @@ import random
 def перевірити():
     global рахунок
     г = полотно.coords(герой)
-    поруч = полотно.find_overlapping(г[0], г[1], г[2], г[3])
-    if зірка in поруч:
+    if зірка in полотно.find_overlapping(г[0], г[1], г[2], г[3]):
         рахунок += 1
         полотно.itemconfig(табло, text=f"Зірок: {рахунок}")
         x = random.randint(20, 550)
