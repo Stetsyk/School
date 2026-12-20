@@ -511,6 +511,49 @@ class Deck:
         s.pill(f"Зроби зараз · {minutes} хв")
         return s
 
+    # ---- пара «умова → умова + розв’язок» ----
+    # Учитель (грудень 2026): спершу слайд ЛИШЕ з умовою — діти починають самі, розв’язку не видно;
+    # наступний слайд — ТА САМА умова разом із розв’язком: сильні перевіряють себе й доробляють ⭐,
+    # слабші переписують. Умову повторюємо, бо два слайди одночасно не показати (правило одного слайда).
+    def condition(self, label, steps, data=None, result=None, notes="", minutes=3, data_label="ДАНІ",
+                  result_label="МАЄ ВИЙТИ", step_size=30):
+        """Слайд-умова «Спробуйте самі» перед поясненням чи розв’язком: кроки ліворуч, праворуч дані й зразок
+        результату (не код розв’язку!)."""
+        s = self.now(label, notes=notes, minutes=minutes)
+        s.steps(steps, x=128, y=216, w=860, size=step_size)
+        y = 216
+        for txt, lab, size in [(data, data_label, 26), (result, result_label, 28)]:
+            if not txt:
+                continue
+            n = txt.count("\n") + 1
+            size = min(size, max(18, int((760 - 100) / max(1, n) / 1.45)))
+            h = int(n * size * 1.45) + 100
+            s.screen(1040, y, 752, h, txt, label=lab, size=size)
+            y += h + 30
+        return s
+
+    def solution(self, label, steps, code, out=None, out_label="ЕКРАН", notes="", step_size=26,
+                 code_label=None, where="Умова + розв’язок"):
+        """Слайд «умова + розв’язок»: іде одразу ПІСЛЯ слайда з умовою. Ліворуч — та сама умова (кроки й дані)
+        і під нею вивід, праворуч на всю висоту — код розв’язку (або відповіді: code_label="ВІДПОВІДІ")."""
+        s = self.slide(label, notes, blobs=0)
+        s.h2(label, size=54, top=104)
+        s.pill(where)
+        s.steps(steps, x=128, y=216, w=712, size=step_size, gap=14)
+        if out:
+            n = out.count("\n") + 1
+            size = min(26, max(16, int((420 - 100) / n / 1.45)))
+            h = int(n * size * 1.45) + 100
+            s.screen(128, 1000 - h, 712, h, out, label=out_label, size=size)
+        n = code.count("\n") + 1
+        if code_label:
+            size = min(28, max(16, int((784 - 100) / n / 1.45)))
+            s.screen(880, 216, 912, 784, code, label=code_label, size=size, valign="flex-start")
+        else:
+            size = min(28, max(15, int((784 - 48) / n / 1.55)))
+            s.code(880, 216, 912, min(784, int(n * size * 1.55) + 90), code, size=size, framed=False)
+        return s
+
     def levels(self, items, notes="", title="Оберіть свій рівень", top=240, h=560,
                bottom="Рівень 1 під силу кожному. Упоралися — переходьте на наступний."):
         """Три колонки-рівні: items = [(назва, підзаголовок, текст або список рядків)].
