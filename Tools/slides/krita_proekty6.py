@@ -655,6 +655,57 @@ def farm_sky_png():
     return p
 
 
+STARTER_ZYMA = ["будинок", "криниця", "сніговик", "сніг", "кіт", "небо"]  # зимова заготовка, згори вниз
+
+
+def farm_winter_png(name):
+    """Шари зимової заготовки. «небо» — суцільне (зимове небо + сіруваті хмари + бліде сонце),
+    «будинок» — разом зі снігом на даху; решта — як у farm_layer."""
+    if name == "небо":
+        surf, cr = _surface()
+        g = cairo.LinearGradient(0, 0, 0, 560)
+        g.add_color_stop_rgb(0, *_rgb("#9FB0C8")[:3])
+        g.add_color_stop_rgb(1, *_rgb("#DCE3EC")[:3])
+        cr.rectangle(0, 0, W, H)
+        cr.set_source(g)
+        cr.fill()
+        for cx, cy in ((310, 135), (760, 215)):
+            _ell(cr, cx - 95, cy - 32, 190, 64)
+            _fill(cr, "#E4E9F0")
+            _ell(cr, cx - 40, cy - 60, 120, 70)
+            _fill(cr, "#E4E9F0")
+        _ell(cr, 980, 100, 110, 110)
+        cr.set_source_rgba(1, 0.98, 0.88, 0.85)
+        cr.fill()
+        return _save(surf, "ferma_zyma_nebo.png")
+    if name == "будинок":
+        surf, cr = _surface()
+        _poly(cr, [(466, 366), (680, 186), (894, 366), (870, 372), (680, 214), (490, 372)])   # сніг на даху
+        _fill(cr, "#FFFFFF")
+        _shape(cr, lambda: cr.rectangle(774, 228, 56, 16), "#FFFFFF", "#C9D3E2", 2)        # шапка на димарі
+        snow = _save(surf, "ferma_zyma_snig_dakh.png")
+        im = Image.open(farm_layer("будинок")).convert("RGBA")
+        im.alpha_composite(Image.open(snow).convert("RGBA"))
+        p = os.path.join(ASSETS, "ferma_zyma_budynok.png")
+        im.save(p)
+        return p
+    return farm_layer(name)
+
+
+def farm_winter_run(dodatky):
+    """«Заготовка — Ферма взимку.kra»: та сама ферма взимку, 6 шарів, як у літній заготовці
+    (кіт так само схований під «снігом» — урок іде тими самими етапами)."""
+    from kritashot import kshot
+    os.makedirs(dodatky, exist_ok=True)
+    st = [{"new": [W, H, "Ферма взимку"]}, {"hide_docker": "PresetDocker"}, {"drop_bg": True}]
+    for n in reversed(STARTER_ZYMA):
+        st.append({"png_layer": [n, farm_winter_png(n)]})
+    st += [{"zoom": 1.0}, {"active": "будинок"}]
+    kshot(st, ["mousemove 1300 760", {"snap": "zyma"}],
+          save=[{"save_kra": os.path.join(dodatky, "Заготовка — Ферма взимку.kra")}])
+    return dict(kshot.snaps)
+
+
 def farm_run(dodatky=None):
     """Повертає (snaps, картинки). Справжня Krita: око, стрілка ∧, малювання, Ctrl + клік, Ctrl + G, перейменування
     подвійним кліком. Новий шар над потрібним створює крок {"layer_above"} — точнісінько те, що «+» над активним
