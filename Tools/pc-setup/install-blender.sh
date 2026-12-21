@@ -189,8 +189,19 @@ add_panel_launcher() {
   [ ${#ids[@]} -eq 0 ] && args=(-t int -s "$new")
   $q -p /panels/panel-$panel/plugin-ids -n -a "${args[@]}"
 
-  echo "==> Added Blender to the bottom panel"
-  (xfce4-panel -r >/dev/null 2>&1 &) || true
+  echo "==> Added Blender to the bottom panel, restarting the panel"
+  # "xfce4-panel -r" alone can close the panel and never bring it back
+  # (seen on a classroom PC), so make sure a panel is running afterwards.
+  xfce4-panel -r >/dev/null 2>&1 || true
+  sleep 3
+  local t
+  for t in 1 2 3 4 5 6 7 8 9 10; do
+    pgrep -u "$USER" -x xfce4-panel >/dev/null && return
+    sleep 1
+  done
+  echo "    the panel did not come back - starting it again"
+  # setsid: the panel keeps running after this terminal is closed
+  setsid -f xfce4-panel >/dev/null 2>&1 < /dev/null || true
 }
 add_panel_launcher
 
