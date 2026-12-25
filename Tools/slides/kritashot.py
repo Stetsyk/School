@@ -46,6 +46,7 @@ Krita запускається під віртуальним дисплеєм (X
     {"show": "назва"}                  — увімкнути око шару
     {"layer_above": ["будинок", "паркан"]} — новий шар малювання над шаром «будинок» (як «+» над активним)
     {"type_text": "паркан"}            — вписати текст у поле з фокусом (напр. назву шару після подвійного кліку)
+    {"py": "doc.setCurrentTime(3)"}     — довільний код Python усередині Krita (змінні self, k, w, doc)
     {"wait": 500}                      — пауза, мс
 xdo — команди xdotool, які виконуються ззовні вже після сценарію (наприклад, "mousemove 300 200",
 "click 1", "key ctrl+z"); можна "sleep 0.5". Словник (або список словників) серед xdo — це кроки сценарію, які
@@ -399,6 +400,9 @@ class Shot(Extension):
         if "rename_doc" in st:
             self.doc.setName(st["rename_doc"])
             return 200
+        if "py" in st:                     # довільний код усередині Krita: self, k, w, doc (напр. кадри анімації)
+            exec(st["py"], {"self": self, "k": k, "w": w, "doc": self.doc, "log": log, "QTimer": QTimer, "QApplication": QApplication})
+            return st.get("delay", 700)
         if "wait" in st:
             return st["wait"]
         log("unknown step", st)

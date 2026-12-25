@@ -90,19 +90,22 @@ def _num(self, x, y, n, size=52):
 
 def _codebox(self, x, y, w, h, code, label=None, size=26, hl=()):
     """Код із підписом; hl — номери рядків (з 1), які підсвітити."""
+    L = code.split("\n")
+    t0 = 60 if label else 18
+    size = min(size, int((w - 60) / (0.61 * max(len(q) for q in L))), int((h - 14 - t0) / 1.45 / len(L)))
+    if size < 20:
+        print(f"  ! дрібний код ({size}) на слайді «{self.label}»")
+    h = min(h, int(t0 + len(L) * size * 1.45 + 26))          # рамка — по коду, без порожнього низу
     self.box(x, y, w, h, "screen", radius=18)
     top = y + 18
     if label:
         self.text(x + 30, top, w - 60, 34, label, size=22, weight=700, color="#BFC6D0", extra=";letter-spacing:2px")
         top += 42
-    L = code.split("\n")
-    size = min(size, int((w - 60) / (0.61 * max(len(q) for q in L))), int((y + h - 14 - top) / 1.45 / len(L)))
-    if size < 20:
-        print(f"  ! дрібний код ({size}) на слайді «{self.label}»")
     lh = size * 1.45
     rows = "".join(f'<p style="font-family:{MONO};font-size:{size}px;line-height:{lh:.1f}px;color:{PAPER};white-space:pre;padding:0px 30px;'
                    f'{"background:rgba(242,113,28,0.35);" if i in hl else ""}">{esc(q) or " "}</p>' for i, q in enumerate(L, 1))
     self.add(f'<div style="position:absolute;left:{x + 2}px;top:{top}px;width:{w - 4}px;display:flex;flex-direction:column">{rows}</div>')
+    return y + h
 
 
 Slide.wt, Slide.pic, Slide.btm, Slide.cols, Slide.arr, Slide.num, Slide.codebox = _wt, _pic, _btm, _cols, _arr, _num, _codebox
