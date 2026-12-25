@@ -253,6 +253,8 @@ try:
         sc.render.filepath = out["png"]
         bpy.ops.render.render(write_still=True)
     if out.get("frames"):
+        if hasattr(sc, "eevee"):
+            sc.eevee.taa_render_samples = 12      # відео 854 × 480: більше семплів ока не бачить, а чекати вчетверо довше
         sc.render.image_settings.file_format = "PNG"
         sc.render.filepath = out["frames"] + "/f_"
         bpy.ops.render.render(animation=True)
