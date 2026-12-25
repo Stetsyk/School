@@ -48,6 +48,18 @@ JS = r"""() => {
      if (e && e.tagName === 'IMG' && (it.top.compareDocumentPosition(top(e)) & 4)) { out.push('закрито картинкою: ' + it.t.slice(0, 40)); break; }
    }
  }
+ // рамки (таблиці, картки, картинки) частково одна на одній
+ const box = [...S.querySelectorAll('*')].filter(e => { const c = getComputedStyle(e); return top(e) === e && c.position === 'absolute' && parseFloat(c.borderTopWidth) > 0 && e.offsetWidth > 90 && e.offsetHeight > 60; }).map(e => ({ e, r: e.getBoundingClientRect() }));
+ const inn = (a, b) => a.left >= b.left - 4 && a.right <= b.right + 4 && a.top >= b.top - 4 && a.bottom <= b.bottom + 4;
+ for (let i = 0; i < box.length; i++) for (let j = i + 1; j < box.length; j++) {
+   const a = box[i].r, b = box[j].r;
+   if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 8 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 8 && !inn(a, b) && !inn(b, a)) out.push('рамка на рамці: «' + (box[i].e.textContent.trim().slice(0, 25) || 'картинка') + '» × «' + (box[j].e.textContent.trim().slice(0, 25) || 'картинка') + '»');
+ }
+ for (const it of items) for (const b of box) {
+   if (it.t.length < 3) continue;      // кружечки з номерами
+   if (b.e === it.top) continue;
+   for (const r of it.rs) { const dy = Math.min(r.bottom, b.r.bottom) - Math.max(r.top, b.r.top), dx = Math.min(r.right, b.r.right) - Math.max(r.left, b.r.left); if (dx > 8 && dy > 6 && dy < r.height - 6) { out.push('текст на краю рамки: ' + it.t.slice(0, 40)); break; } }
+ }
  return [...new Set(out)];
 }"""
 
