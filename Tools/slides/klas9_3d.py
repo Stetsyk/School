@@ -214,20 +214,21 @@ for fc in bpy.data.objects["{name}"].animation_data.action.fcurves:
 
 
 FINISH = '''
-ground()
-world()
-sun()
+ground(40, color="#8FB0C9")
+world((0.62, 0.76, 0.92), 0.55)
+sun(2.3)
 bpy.context.scene.camera = bpy.data.objects["Camera"]
+bpy.context.scene.view_settings.view_transform = "Standard"   # AgX є лише в 4.x, а в класі 3.6; і кольори яскравіші
 '''
 
 
-def zrazok(lesson, name, scene, png=True, anim=None, engine=None, res=(1280, 720), samples=64, stl=None, stl_scale=1.0):
+def zrazok(lesson, name, scene, png=True, anim=None, engine=None, res=(1280, 720), samples=40, stl=None, stl_scale=1.0, finish=None):
     """Готовий зразок у «Додатки/<урок>/Зразок — name.blend» + рендер PNG (+ анімація .mp4/.gif, + .stl).
     Повертає шлях до PNG (або None). Уже зроблені файли не перебудовуємо (видаліть, щоб перезібрати)."""
     d = os.path.join(ADD_DIR, LESSON[lesson])
     os.makedirs(d, exist_ok=True)
     base = os.path.join(d, f"Зразок — {name}")
-    code = scene + FINISH
+    code = scene + (finish or FINISH)
     if stl:
         code += f'''
 bpy.ops.object.select_all(action="DESELECT")
@@ -246,9 +247,19 @@ bpy.ops.export_mesh.stl(filepath=r"{base}.stl", use_selection=True, global_scale
     return base + ".png" if png else None
 
 
+def find(lesson, name):
+    """PNG зразка за початком назви (name — рядок або (урок, рядок))."""
+    if isinstance(name, tuple):
+        lesson, name = name
+    fs = sorted(glob.glob(os.path.join(ADD_DIR, LESSON[lesson], "Зразок — *.png")))
+    r = [f for f in fs if (os.path.basename(f)[len("Зразок — "):-3]).startswith(name)]
+    assert r, (lesson, name, fs)
+    return r[0]
+
+
 def deck(lesson, big, sub, notes=""):
-    d = Deck(LESSON[lesson].split(". ", 1)[1], kind="info", topic="3D-графіка · Blender")
-    return d
+    from klas9_3d_dop import BDeck
+    return BDeck(lesson, LESSON[lesson].split(". ", 1)[1], find)
 
 
 def save(d, lesson):
@@ -257,35 +268,7 @@ def save(d, lesson):
 
 
 def zrazky_slide(d, lesson):
-    """«Готові зразки»: рендери з «Додатків» + назви файлів. Ставимо перед «Як оцінюємо»."""
-    folder = os.path.join(ADD_DIR, LESSON[lesson])
-    pngs = sorted(glob.glob(os.path.join(folder, "Зразок — *.png")))
-    if not pngs:
-        return
-    s = d.slide("Готові зразки",
-                "Готові файли Blender — у сховищі: «Презентації уроків/9 клас/Додатки/" + LESSON[lesson] + "».\n"
-                ".blend відкривається в Blender (Файл → Відкриття…): видно всі об’єкти в «Структурі», їхні розміри "
-                "у «Властивостях», анімацію на таймлайні. PNG — рендер результату, .mp4 — відео анімації.\n"
-                "Показуємо зразок перед самостійною роботою або для самоперевірки.")
-    s.h2("Готові зразки")
-    s.sub("Папка <b>Додатки</b> поруч із презентацією: .blend, рендер .png" +
-          (", відео .mp4" if glob.glob(os.path.join(folder, "*.mp4")) else "") +
-          (", для друку .stl" if glob.glob(os.path.join(folder, "*.stl")) else ""))
-    n = min(len(pngs), 6)
-    cols = n if n <= 3 else 3
-    rows = (n + cols - 1) // cols
-    cw = (1664 - 40 * (cols - 1)) // cols
-    ch = (700 - 30 * (rows - 1)) // rows
-    for i, p in enumerate(pngs[:6]):
-        x = 128 + (i % cols) * (cw + 40)
-        y = 290 + (i // cols) * (ch + 30)
-        ih = ch - 64
-        s.raw(f'<div style="position:absolute;left:{x}px;top:{y}px;width:{cw}px;height:{ih}px;background:#e9edf2;'
-              f'border:2px solid #2F3033;border-radius:10px;overflow:hidden;box-sizing:border-box;display:flex;'
-              f'align-items:center;justify-content:center"><img alt="" src="{data_uri(p)}" '
-              f'style="max-width:100%;max-height:100%"></div>')
-        s.text(x, y + ih + 8, cw, 56, os.path.basename(p)[len("Зразок — "):-4], size=24, color=INK2, align="center",
-               lh=1.15)
+    """«Готові зразки» окремим слайдом більше не робимо (грудень 2026): їх показує «Рівні — зразки» (klas9_3d_dop.py)."""
 
 
 def render_img(s, x, y, w, png, h=None, label=None):
@@ -307,7 +290,7 @@ for _i, (_x, _z) in enumerate([(-2.1, 1), (0, 1), (2.1, 1), (-1.05, 3.05), (1.05
     add("cube", "Куб %d" % (_i + 1), loc=(_x, 0, _z), color=_cols[_i])
 '''
 STAIRS = '''
-clean(cam=(15, -12, 9), target=(3, 0, 2.6))
+clean(cam=(19, -17, 12), target=(3, 0, 3.4))
 _n = 0
 for _x, _h in [(0, 1), (2.05, 2), (4.1, 3), (6.15, 4)]:
     for _k in range(_h):

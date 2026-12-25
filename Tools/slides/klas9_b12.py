@@ -16,7 +16,7 @@ for _f, _z in [(1, 0), (24, 0), (96, 14)]:
     _r.keyframe_insert("location", frame=_f)
 _r.rotation_euler = (0, 0, 0); _r.keyframe_insert("rotation_euler", frame=24)
 _r.rotation_euler = (0, 0, math.radians(180)); _r.keyframe_insert("rotation_euler", frame=96)
-look(bpy.data.objects["Camera"], (12, -12, 5), (0, 0, 4))
+look(bpy.data.objects["Camera"], (14, -14, 5), (0, 0, 3.4))
 '''
 
 P_BOUNCE = K.zrazok(L, "м’яч стрибає", K.BOUNCE, anim=".mp4")
