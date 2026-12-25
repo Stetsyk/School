@@ -165,7 +165,8 @@ class SDeck(Deck):
             y -= 14
         if file:
             y -= 66
-            s.card(128, y, w, 58, None, "Відкрийте файл: <b>" + file + "</b>", kind="blue", body_size=25, pad=24)
+            s.card(128, y, w, 58, None, "Відкрийте файл: <b>" + file + "</b>", kind="blue",
+                   body_size=min(25, int((w - 48) / (0.6 * (len(file) + 15)))), pad=24)
 
     def rozv(self, label, steps, scripts, stage=None, notes="", size=25, lw=560, sw=None, cols=None, where="Умова + розв’язок", bk=1.5):
         """«Умова + розв’язок»: коротка умова й сцена ліворуч, справжні блоки праворуч.
