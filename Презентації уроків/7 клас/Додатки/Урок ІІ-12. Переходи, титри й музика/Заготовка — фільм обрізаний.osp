@@ -405,7 +405,7 @@
      "minor_version": "512",
      "vendor_id": "[0][0][0][0]"
     },
-    "path": "./клип-2.mp4",
+    "path": "./кліп-2.mp4",
     "pixel_format": 0,
     "pixel_ratio": {
      "den": 1,
@@ -652,7 +652,7 @@
    },
    "waveform": false,
    "file_id": "VEUSKYPGHA",
-   "title": "клип-2.mp4",
+   "title": "кліп-2.mp4",
    "image": "@assets/thumbnail/VEUSKYPGHA.png"
   },
   {
@@ -1041,7 +1041,7 @@
      "minor_version": "512",
      "vendor_id": "[0][0][0][0]"
     },
-    "path": "./клип-5.mp4",
+    "path": "./кліп-5.mp4",
     "pixel_format": 0,
     "pixel_ratio": {
      "den": 1,
@@ -1288,7 +1288,7 @@
    },
    "waveform": false,
    "file_id": "EBPNFI2XRE",
-   "title": "клип-5.mp4",
+   "title": "кліп-5.mp4",
    "image": "@assets/thumbnail/EBPNFI2XRE.png"
   },
   {
@@ -1677,7 +1677,7 @@
      "minor_version": "512",
      "vendor_id": "[0][0][0][0]"
     },
-    "path": "./клип-4.mp4",
+    "path": "./кліп-4.mp4",
     "pixel_format": 0,
     "pixel_ratio": {
      "den": 1,
@@ -1924,7 +1924,7 @@
    },
    "waveform": false,
    "file_id": "UJPJZJUP53",
-   "title": "клип-4.mp4",
+   "title": "кліп-4.mp4",
    "image": "@assets/thumbnail/UJPJZJUP53.png"
   },
   {
@@ -2313,7 +2313,7 @@
      "minor_version": "512",
      "vendor_id": "[0][0][0][0]"
     },
-    "path": "./клип-1.mp4",
+    "path": "./кліп-1.mp4",
     "pixel_format": 0,
     "pixel_ratio": {
      "den": 1,
@@ -2560,7 +2560,7 @@
    },
    "waveform": false,
    "file_id": "D6YZWR9YGO",
-   "title": "клип-1.mp4",
+   "title": "кліп-1.mp4",
    "image": "@assets/thumbnail/D6YZWR9YGO.png"
   },
   {
@@ -2949,7 +2949,7 @@
      "minor_version": "512",
      "vendor_id": "[0][0][0][0]"
     },
-    "path": "./клип-3.mp4",
+    "path": "./кліп-3.mp4",
     "pixel_format": 0,
     "pixel_ratio": {
      "den": 1,
@@ -3196,7 +3196,7 @@
    },
    "waveform": false,
    "file_id": "PVIQYFV7KO",
-   "title": "клип-3.mp4",
+   "title": "кліп-3.mp4",
    "image": "@assets/thumbnail/PVIQYFV7KO.png"
   }
  ],
@@ -3236,7 +3236,7 @@
     "minor_version": "512",
     "vendor_id": "[0][0][0][0]"
    },
-   "path": "./клип-1.mp4",
+   "path": "./кліп-1.mp4",
    "pixel_format": 0,
    "pixel_ratio": {
     "den": 1,
@@ -3292,7 +3292,7 @@
     "minor_version": "512",
     "vendor_id": "[0][0][0][0]"
    },
-   "path": "./клип-2.mp4",
+   "path": "./кліп-2.mp4",
    "pixel_format": 0,
    "pixel_ratio": {
     "den": 1,
@@ -3348,7 +3348,7 @@
     "minor_version": "512",
     "vendor_id": "[0][0][0][0]"
    },
-   "path": "./клип-3.mp4",
+   "path": "./кліп-3.mp4",
    "pixel_format": 0,
    "pixel_ratio": {
     "den": 1,
@@ -3404,7 +3404,7 @@
     "minor_version": "512",
     "vendor_id": "[0][0][0][0]"
    },
-   "path": "./клип-4.mp4",
+   "path": "./кліп-4.mp4",
    "pixel_format": 0,
    "pixel_ratio": {
     "den": 1,
@@ -3460,7 +3460,7 @@
     "minor_version": "512",
     "vendor_id": "[0][0][0][0]"
    },
-   "path": "./клип-5.mp4",
+   "path": "./кліп-5.mp4",
    "pixel_format": 0,
    "pixel_ratio": {
     "den": 1,
@@ -3481,62 +3481,6 @@
    "media_type": "video",
    "id": "EBPNFI2XRE",
    "image": "@assets/thumbnail/EBPNFI2XRE.png"
-  },
-  {
-   "acodec": "aac",
-   "audio_bit_rate": 68146,
-   "audio_stream_index": 1,
-   "audio_timebase": {
-    "den": 44100,
-    "num": 1
-   },
-   "channel_layout": 4,
-   "channels": 1,
-   "display_ratio": {
-    "den": 9,
-    "num": 16
-   },
-   "duration": 6.0,
-   "file_size": "206520",
-   "fps": {
-    "den": 1,
-    "num": 24
-   },
-   "has_audio": true,
-   "has_single_image": false,
-   "has_video": true,
-   "height": 360,
-   "interlaced_frame": false,
-   "metadata": {
-    "compatible_brands": "isomiso2avc1mp41",
-    "encoder": "Lavf60.16.101",
-    "handler_name": "SoundHandler",
-    "language": "und",
-    "major_brand": "isom",
-    "minor_version": "512",
-    "vendor_id": "[0][0][0][0]"
-   },
-   "path": "./клип-6.mp4",
-   "pixel_format": 0,
-   "pixel_ratio": {
-    "den": 1,
-    "num": 1
-   },
-   "sample_rate": 44100,
-   "top_field_first": true,
-   "type": "FFmpegReader",
-   "vcodec": "h264",
-   "video_bit_rate": 34420,
-   "video_length": "144",
-   "video_stream_index": 0,
-   "video_timebase": {
-    "den": 12288,
-    "num": 1
-   },
-   "width": 640,
-   "media_type": "video",
-   "id": "RHDCKDUWI0",
-   "image": "@assets/thumbnail/RHDCKDUWI0.png"
   },
   {
    "acodec": "pcm_s16le",

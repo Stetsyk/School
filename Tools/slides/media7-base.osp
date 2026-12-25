@@ -405,7 +405,7 @@
      "minor_version": "512",
      "vendor_id": "[0][0][0][0]"
     },
-    "path": "./клип-1.mp4",
+    "path": "./кліп-1.mp4",
     "pixel_format": 0,
     "pixel_ratio": {
      "den": 1,
@@ -652,7 +652,7 @@
    },
    "waveform": false,
    "file_id": "D6YZWR9YGO",
-   "title": "клип-1.mp4",
+   "title": "кліп-1.mp4",
    "image": "@assets/thumbnail/D6YZWR9YGO.png"
   },
   {
@@ -1041,7 +1041,7 @@
      "minor_version": "512",
      "vendor_id": "[0][0][0][0]"
     },
-    "path": "./клип-2.mp4",
+    "path": "./кліп-2.mp4",
     "pixel_format": 0,
     "pixel_ratio": {
      "den": 1,
@@ -1288,7 +1288,7 @@
    },
    "waveform": false,
    "file_id": "VEUSKYPGHA",
-   "title": "клип-2.mp4",
+   "title": "кліп-2.mp4",
    "image": "@assets/thumbnail/VEUSKYPGHA.png"
   },
   {
@@ -1677,7 +1677,7 @@
      "minor_version": "512",
      "vendor_id": "[0][0][0][0]"
     },
-    "path": "./клип-3.mp4",
+    "path": "./кліп-3.mp4",
     "pixel_format": 0,
     "pixel_ratio": {
      "den": 1,
@@ -1924,7 +1924,7 @@
    },
    "waveform": false,
    "file_id": "PVIQYFV7KO",
-   "title": "клип-3.mp4",
+   "title": "кліп-3.mp4",
    "image": "@assets/thumbnail/PVIQYFV7KO.png"
   },
   {
@@ -2313,7 +2313,7 @@
      "minor_version": "512",
      "vendor_id": "[0][0][0][0]"
     },
-    "path": "./клип-4.mp4",
+    "path": "./кліп-4.mp4",
     "pixel_format": 0,
     "pixel_ratio": {
      "den": 1,
@@ -2560,7 +2560,7 @@
    },
    "waveform": false,
    "file_id": "UJPJZJUP53",
-   "title": "клип-4.mp4",
+   "title": "кліп-4.mp4",
    "image": "@assets/thumbnail/UJPJZJUP53.png"
   },
   {
@@ -2949,7 +2949,7 @@
      "minor_version": "512",
      "vendor_id": "[0][0][0][0]"
     },
-    "path": "./клип-5.mp4",
+    "path": "./кліп-5.mp4",
     "pixel_format": 0,
     "pixel_ratio": {
      "den": 1,
@@ -3196,7 +3196,7 @@
    },
    "waveform": false,
    "file_id": "EBPNFI2XRE",
-   "title": "клип-5.mp4",
+   "title": "кліп-5.mp4",
    "image": "@assets/thumbnail/EBPNFI2XRE.png"
   },
   {
@@ -3864,7 +3864,7 @@
     "minor_version": "512",
     "vendor_id": "[0][0][0][0]"
    },
-   "path": "./клип-1.mp4",
+   "path": "./кліп-1.mp4",
    "pixel_format": 0,
    "pixel_ratio": {
     "den": 1,
@@ -3920,7 +3920,7 @@
     "minor_version": "512",
     "vendor_id": "[0][0][0][0]"
    },
-   "path": "./клип-2.mp4",
+   "path": "./кліп-2.mp4",
    "pixel_format": 0,
    "pixel_ratio": {
     "den": 1,
@@ -3976,7 +3976,7 @@
     "minor_version": "512",
     "vendor_id": "[0][0][0][0]"
    },
-   "path": "./клип-3.mp4",
+   "path": "./кліп-3.mp4",
    "pixel_format": 0,
    "pixel_ratio": {
     "den": 1,
@@ -4032,7 +4032,7 @@
     "minor_version": "512",
     "vendor_id": "[0][0][0][0]"
    },
-   "path": "./клип-4.mp4",
+   "path": "./кліп-4.mp4",
    "pixel_format": 0,
    "pixel_ratio": {
     "den": 1,
@@ -4088,7 +4088,7 @@
     "minor_version": "512",
     "vendor_id": "[0][0][0][0]"
    },
-   "path": "./клип-5.mp4",
+   "path": "./кліп-5.mp4",
    "pixel_format": 0,
    "pixel_ratio": {
     "den": 1,
@@ -4144,7 +4144,7 @@
     "minor_version": "512",
     "vendor_id": "[0][0][0][0]"
    },
-   "path": "./клип-6.mp4",
+   "path": "./кліп-6.mp4",
    "pixel_format": 0,
    "pixel_ratio": {
     "den": 1,

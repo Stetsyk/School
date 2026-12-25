@@ -23,6 +23,7 @@ def project(path, cut, scale, music=False, play=1):
         c["position"], c["layer"] = p, 3000000
         p += c["end"] - c["start"]
         out.append(c)
+    d["files"] = [f for f in d["files"] if any(c["title"].split(".")[0] in f["path"] for c in out) or "музика" in f["path"]]
     if music:
         m = C["музика"]
         m["position"], m["end"], m["layer"] = 0, p, 2000000
@@ -43,7 +44,7 @@ def shots():
     project(WORK + "/a.osp", False, 3)
     project(WORK + "/b.osp", True, 2.5, True, 40)
     up = lambda a: (a.drag(683, 488, 683, 330), a.drag(1355, 512, 1355, 512))
-    with App("openshot", [f"{DIR}/клип-{i}.mp4" for i in range(1, 7)]) as a:
+    with App("openshot", [f"{DIR}/кліп-{i}.mp4" for i in range(1, 7)]) as a:
         up(a), a.snap("вікно")
     with App("openshot", [WORK + "/a.osp"]) as a:
         a.maximize("OpenShot"), up(a), a.snap("сирі")
