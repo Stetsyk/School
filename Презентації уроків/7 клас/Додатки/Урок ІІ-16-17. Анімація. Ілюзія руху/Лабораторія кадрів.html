@@ -1,0 +1,22 @@
+<!doctype html><html lang="uk"><meta charset="utf-8"><title>Лабораторія кадрів</title>
+<style>body{margin:0;font-family:Arial,sans-serif;background:#D5DBE3;color:#2F3033;text-align:center}h1{margin:16px}canvas{background:#EAF1F9;border:3px solid #3E3F42;border-radius:14px;width:86vw;max-width:1100px}
+label{font-size:26px;margin:0 18px}input[type=range]{width:380px;vertical-align:middle}b{font-size:34px;color:#B85F1E}</style>
+<h1>Лабораторія кадрів</h1><canvas id="c" width="1100" height="420"></canvas>
+<p><label>Кадрів за секунду: <input id="f" type="range" min="1" max="30" value="4"> <b id="n">4</b></label></p>
+<p><label><input id="s" type="checkbox"> стискати й розтягувати</label><label><input id="o" type="checkbox"> показати всі кадри</label></p>
+<script>
+const c = document.getElementById('c'), x = c.getContext('2d'), f = document.getElementById('f'), s = document.getElementById('s'), o = document.getElementById('o');
+function ball(t, a) { // t — від 0 до 1
+  const px = 60 + 980 * t, h = Math.abs(Math.sin(Math.PI * t * 3)), y = 350 - 270 * h;
+  let sx = 1, sy = 1; if (s.checked) { if (h < 0.18) { sx = 1.4; sy = 0.6; } else if (h < 0.8) { sx = 0.86; sy = 1.16; } }
+  x.globalAlpha = a; x.fillStyle = '#E8672C'; x.strokeStyle = '#5A2410'; x.lineWidth = 4;
+  x.beginPath(); x.ellipse(px, y + 40 * (1 - sy), 40 * sx, 40 * sy, 0, 0, 7); x.fill(); x.stroke(); x.globalAlpha = 1; }
+let n = 0, last = 0;
+function draw(now) { const fps = +f.value; document.getElementById('n').textContent = fps;
+  if (now - last > 1000 / fps) { last = now; const total = Math.max(2, fps * 3); n = (n + 1) % total;
+    x.clearRect(0, 0, 1100, 420); x.fillStyle = '#BFD0E0'; x.fillRect(0, 392, 1100, 28);
+    if (o.checked) for (let i = 0; i < total; i++) ball(i / (total - 1), 0.18);
+    ball(n / (total - 1), 1); }
+  requestAnimationFrame(draw); }
+requestAnimationFrame(draw);
+</script></html>

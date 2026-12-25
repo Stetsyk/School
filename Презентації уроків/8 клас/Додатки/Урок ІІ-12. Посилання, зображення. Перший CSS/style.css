@@ -1,0 +1,21 @@
+body {
+  font-family: Arial, sans-serif;
+  background: #FFF6EA;
+  color: #2B3A55;
+  max-width: 700px;
+  margin: 30px auto;
+}
+h1 {
+  color: #E4572E;
+  text-align: center;
+}
+img {
+  width: 100%;
+  border-radius: 20px;
+}
+a {
+  color: #2F6FB7;
+}
+a:hover {
+  color: #E4572E;
+}
