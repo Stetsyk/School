@@ -21,6 +21,8 @@ JS = r"""() => {
    for (const r of rs) {
      if (r.right > R.right - 20 || r.bottom > R.bottom - 12 || r.left < R.left + 20) { out.push('за краєм: ' + t.slice(0, 40)); break; }
    }
+   const pr = p.parentElement.getBoundingClientRect();
+   if (p.parentElement !== S && pr.width > 40 && rs.some(r => r.right > pr.right + 14 || r.left < pr.left - 3)) out.push('не вміщується: ' + t.slice(0, 40));
    items.push({ p, t, rs, top: top(p) });
    const w = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);
    while (w.nextNode()) {

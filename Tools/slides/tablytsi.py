@@ -51,6 +51,11 @@ def calc(sh, a, _st=()):
         return "#REF!"
     strs = []
     e = re.sub(r'"([^"]*)"', lambda m: strs.append(m[1]) or f"_s{len(strs) - 1}_", v[1:])
+    m = re.fullmatch(r"IFERROR\((.*);\s*(_s\d+_|[\w.$]+)\)", e)
+    if m:                                             # IFERROR лише зовні: якщо всередині код помилки — друге значення
+        sub = lambda t: re.sub(r"_s(\d+)_", lambda q: '"' + strs[int(q[1])] + '"', t)
+        r = calc({**sh, "_x": "=" + sub(m[1])}, "_x", _st + (a,))
+        return calc({**sh, "_x": "=" + sub(m[2])}, "_x", _st + (a,)) if isinstance(r, str) and r.startswith("#") else r
     e = e.replace(";", ",").replace("^", "**").replace("<>", "!=").replace("$", "")
     for nm, ad in sh.get("_names", {}).items():      # іменовані клітинки й діапазони: {"Курс": "B1"}
         e = re.sub(rf"\b{nm}\b", ad.replace("$", ""), e)
@@ -58,6 +63,7 @@ def calc(sh, a, _st=()):
     e = re.sub(r"(?<![<>!=])=(?!=)", "==", e)
     e = re.sub(r"\b([A-Z]+\d+):([A-Z]+\d+)\b", lambda m: "[" + ",".join(f"V('{c}')" for c in rng(m[0])) + "]", e)
     e = re.sub(r"(?<!['\w])([A-Z]{1,2}\d+)(?!['\w(])", r"N(V('\1'))", e)
+    e = re.sub(r"(_s\d+_)\s*&\s*(N\(V\('[A-Z]+\d+'\)\)|[\d.]+)", r"J(\1, \2)", e)       # ">"&E1
     V = lambda c: calc(sh, c, _st + (a,))
 
     class T(str):
@@ -88,7 +94,9 @@ def calc(sh, a, _st=()):
             return lambda p: isinstance(p, (int, float)) and f_[op](p)
         same = lambda p: (p == z) if isinstance(z, float) and isinstance(p, (int, float)) else str(p).lower() == str(z).lower()
         return same if op == "=" else (lambda p: not same(p))
-    env = {"V": V, "N": N, "SUM": lambda *z: sum(flat(z)), "AVERAGE": lambda *z: sum(flat(z)) / len(flat(z)), "MAX": lambda *z: max(flat(z)),
+    cells = lambda z: [q for l in z for q in (l if isinstance(l, list) else [l])]
+    env = {"V": V, "N": N, "J": lambda p, q: p + num(q), "COUNTBLANK": lambda *z: sum(q == "" for q in cells(z)), "PRODUCT": lambda *z: math.prod(flat(z)),
+           "SUBTOTAL": lambda n, *z: {9: sum, 1: lambda l: sum(l) / len(l), 2: len, 3: len}[n % 100](flat(z)), "SUMPRODUCT": lambda p, q: sum(i * j for i, j in zip(p, q)), "SUM": lambda *z: sum(flat(z)), "AVERAGE": lambda *z: sum(flat(z)) / len(flat(z)), "MAX": lambda *z: max(flat(z)),
            "MIN": lambda *z: min(flat(z)), "COUNT": lambda *z: len(flat(z)), "ROUND": lambda q, n=0: math.floor(q * 10 ** n + .5) / 10 ** n,
            "IF": lambda q, y, n: y if q else n, "AND": lambda *z: all(z), "OR": lambda *z: any(z), "NOT": lambda z: not z,
            "ABS": abs, "SQRT": lambda q: q ** .5, "POWER": lambda q, n: q ** n, "INT": math.floor, "MOD": lambda q, n: q % n,
@@ -114,6 +122,9 @@ def num(v, f=None):
         return "TRUE" if v else "FALSE"
     if not isinstance(v, (int, float)):
         return str(v)
+    if f == "дата":
+        import datetime
+        return (datetime.date(1899, 12, 30) + datetime.timedelta(days=int(v))).strftime("%d.%m.%Y")
     if f == "%":
         return f"{v * 100:.0f}%"
     if f == "грн":
@@ -339,7 +350,7 @@ def fx(t):
 Slide.sheet, Slide.bars, Slide.pie = _sheet, _bars, _pie
 
 # ---------------------------------------------------------------- .xlsx
-NF = {"грн": '#,##0.00\\ "₴"', "%": "0%", "0": "0", "0.0": "0.0", "0.00": "0.00"}
+NF = {"дата": "dd.mm.yyyy", "текст": "@", "грн": '#,##0.00\\ "₴"', "%": "0%", "0": "0", "0.0": "0.0", "0.00": "0.00"}
 
 
 class Book:
@@ -429,6 +440,7 @@ def check_xlsx(path, data):
             for a, v in sh.items():
                 if a != "_names" and isinstance(v, str) and v.startswith("="):
                     got, want = wb[name][a].value, calc(sh, a)
+                    got = "" if got is None else got
                     ok = abs(got - want) < 1e-6 if isinstance(got, (int, float)) and isinstance(want, (int, float)) else str(got) == str(want)
                     assert ok, f"{os.path.basename(path)} {name}!{a}: {v} → LibreOffice {got}, calc {want}"
 
