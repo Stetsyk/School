@@ -49,9 +49,12 @@ def calc(sh, a, _st=()):
         return v
     if a in _st:
         return "#REF!"
-    e = v[1:].replace(";", ",").replace("^", "**").replace("<>", "!=")
     strs = []
-    e = re.sub(r'"([^"]*)"', lambda m: strs.append(m[1]) or f"_s{len(strs) - 1}_", e)
+    e = re.sub(r'"([^"]*)"', lambda m: strs.append(m[1]) or f"_s{len(strs) - 1}_", v[1:])
+    e = e.replace(";", ",").replace("^", "**").replace("<>", "!=").replace("$", "")
+    for nm, ad in sh.get("_names", {}).items():      # іменовані клітинки й діапазони: {"Курс": "B1"}
+        e = re.sub(rf"\b{nm}\b", ad.replace("$", ""), e)
+    e = re.sub(r"(\d)%", r"\1/100", e)
     e = re.sub(r"(?<![<>!=])=(?!=)", "==", e)
     e = re.sub(r"\b([A-Z]+\d+):([A-Z]+\d+)\b", lambda m: "[" + ",".join(f"V('{c}')" for c in rng(m[0])) + "]", e)
     e = re.sub(r"(?<!['\w])([A-Z]{1,2}\d+)(?!['\w(])", r"N(V('\1'))", e)
@@ -71,9 +74,29 @@ def calc(sh, a, _st=()):
         for z in args:
             out += [q for q in z if isinstance(q, (int, float))] if isinstance(z, list) else [z]
         return out
+
+    def crit(k):
+        """Умова COUNTIF: ">5", "<>", "так" або число."""
+        m = re.fullmatch(r"(>=|<=|<>|>|<|=)?(.*)", k) if isinstance(k, str) else None
+        op, z = (m[1] or "=", m[2]) if m else ("=", k)
+        try:
+            z = float(str(z).replace(",", "."))
+        except ValueError:
+            pass
+        f_ = {">": lambda p: p > z, "<": lambda p: p < z, ">=": lambda p: p >= z, "<=": lambda p: p <= z}
+        if op in f_:
+            return lambda p: isinstance(p, (int, float)) and f_[op](p)
+        same = lambda p: (p == z) if isinstance(z, float) and isinstance(p, (int, float)) else str(p).lower() == str(z).lower()
+        return same if op == "=" else (lambda p: not same(p))
     env = {"V": V, "N": N, "SUM": lambda *z: sum(flat(z)), "AVERAGE": lambda *z: sum(flat(z)) / len(flat(z)), "MAX": lambda *z: max(flat(z)),
            "MIN": lambda *z: min(flat(z)), "COUNT": lambda *z: len(flat(z)), "ROUND": lambda q, n=0: math.floor(q * 10 ** n + .5) / 10 ** n,
-           "IF": lambda q, y, n: y if q else n, **{f"_s{i}_": t for i, t in enumerate(strs)}}
+           "IF": lambda q, y, n: y if q else n, "AND": lambda *z: all(z), "OR": lambda *z: any(z), "NOT": lambda z: not z,
+           "ABS": abs, "SQRT": lambda q: q ** .5, "POWER": lambda q, n: q ** n, "INT": math.floor, "MOD": lambda q, n: q % n,
+           "ROUNDUP": lambda q, n=0: math.ceil(q * 10 ** n - 1e-9) / 10 ** n, "ROUNDDOWN": lambda q, n=0: math.floor(q * 10 ** n + 1e-9) / 10 ** n,
+           "MEDIAN": lambda *z: __import__("statistics").median(flat(z)), "COUNTA": lambda *z: sum(1 for l in z for q in (l if isinstance(l, list) else [l]) if q != ""),
+           "COUNTIF": lambda l, k: sum(map(crit(k), l)), "SUMIF": lambda l, k, m=None: sum(q for p, q in zip(l, m or l) if crit(k)(p) and isinstance(q, (int, float))),
+           "AVERAGEIF": lambda l, k, m=None: (lambda r: sum(r) / len(r))([q for p, q in zip(l, m or l) if crit(k)(p) and isinstance(q, (int, float))]),
+           "RANK": lambda q, l: 1 + sum(1 for p in l if isinstance(p, (int, float)) and p > q), "LARGE": lambda l, n: sorted(flat([l]), reverse=True)[int(n) - 1], "SMALL": lambda l, n: sorted(flat([l]))[int(n) - 1], **{f"_s{i}_": t for i, t in enumerate(strs)}}
     try:
         r = eval(e, {"__builtins__": {}}, env)
     except ZeroDivisionError:
@@ -330,7 +353,12 @@ class Book:
         from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
         ws = self.wb.create_sheet(name)
         self.data[name] = sh
+        for nm, ad in sh.get("_names", {}).items():
+            from openpyxl.workbook.defined_name import DefinedName
+            self.wb.defined_names[nm] = DefinedName(nm, attr_text=f"'{name}'!" + ad)
         for a, v in sh.items():
+            if a == "_names":
+                continue
             ws[a] = v.replace(";", ",") if isinstance(v, str) and v.startswith("=") else v
         for i, w in enumerate(widths or [], 1):
             ws.column_dimensions[col(i)].width = w
@@ -399,7 +427,7 @@ def check_xlsx(path, data):
         wb = openpyxl.load_workbook(os.path.join(t, "o", os.path.basename(path)), data_only=True)
         for name, sh in data.items():
             for a, v in sh.items():
-                if isinstance(v, str) and v.startswith("="):
+                if a != "_names" and isinstance(v, str) and v.startswith("="):
                     got, want = wb[name][a].value, calc(sh, a)
                     ok = abs(got - want) < 1e-6 if isinstance(got, (int, float)) and isinstance(want, (int, float)) else str(got) == str(want)
                     assert ok, f"{os.path.basename(path)} {name}!{a}: {v} → LibreOffice {got}, calc {want}"
