@@ -222,13 +222,13 @@ bpy.context.scene.view_settings.view_transform = "Standard"   # AgX є лише 
 '''
 
 
-def zrazok(lesson, name, scene, png=True, anim=None, engine=None, res=(1280, 720), samples=40, stl=None, stl_scale=1.0):
+def zrazok(lesson, name, scene, png=True, anim=None, engine=None, res=(1280, 720), samples=40, stl=None, stl_scale=1.0, finish=None):
     """Готовий зразок у «Додатки/<урок>/Зразок — name.blend» + рендер PNG (+ анімація .mp4/.gif, + .stl).
     Повертає шлях до PNG (або None). Уже зроблені файли не перебудовуємо (видаліть, щоб перезібрати)."""
     d = os.path.join(ADD_DIR, LESSON[lesson])
     os.makedirs(d, exist_ok=True)
     base = os.path.join(d, f"Зразок — {name}")
-    code = scene + FINISH
+    code = scene + (finish or FINISH)
     if stl:
         code += f'''
 bpy.ops.object.select_all(action="DESELECT")
